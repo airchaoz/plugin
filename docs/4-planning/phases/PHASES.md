@@ -52,57 +52,13 @@ Phase 7: Integration Test & Demo
 ### Task 0.1: Create Directory Structure and .gitignore
 
 - [ ] **Create directory structure**
-  ```bash
-  mkdir -p include/common include/plugin include/host include/plugin_runtime
-  mkdir -p src/common src/host src/plugin_runtime
-  mkdir -p plugins/decoder plugins/normalize plugins/analyze plugins/encoder
-  mkdir -p tests
-  mkdir -p config
-  ```
+  构建命令详见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `.gitignore`**
-  ```gitignore
-  # Build directories
-  build/
-  cmake-build-*/
-  out/
-
-  # IDE
-  .vscode/
-  .idea/
-  *.swp
-  *.swo
-  *~
-
-  # OS
-  .DS_Store
-  Thumbs.db
-
-  # Conan
-  conaninfo.txt
-  conanbuildinfo.*
-  conanbuild.*
-  conanenv.*
-  ```
+  .gitignore 内容见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `config/pipeline.json`**
-  ```json
-  {
-    "filters": [
-      {"name": "decoder",   "lib": "plugins/libdecoder.so",   "config": {"type": "base64"}},
-      {"name": "normalize", "lib": "plugins/libnormalize.so", "config": {"scale": 1.0}},
-      {"name": "analyze",   "lib": "plugins/libanalyze.so",   "config": {}},
-      {"name": "encoder",   "lib": "plugins/libencoder.so",   "config": {"format": "json"}}
-    ],
-    "edges": [
-      {"from": "decoder",   "to": "normalize"},
-      {"from": "decoder",   "to": "analyze"},
-      {"from": "normalize", "to": "encoder"},
-      {"from": "analyze",   "to": "encoder"}
-    ],
-    "numThreads": 4
-  }
-  ```
+  完整 pipeline.json 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `include/common/dummy.h`** — placeholder for Phase 0 build verification.
 
@@ -111,79 +67,27 @@ Phase 7: Integration Test & Demo
 ### Task 0.2: conanfile.txt + Top-Level CMakeLists.txt
 
 - [ ] **Create `conanfile.txt`**
-  ```ini
-  [requires]
-  poco/1.13.3
-  taskflow/3.7.0
-
-  [generators]
-  CMakeDeps
-  CMakeToolchain
-
-  [options]
-  poco:shared=False
-  ```
+  完整 conanfile.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create top-level `CMakeLists.txt`**
-  ```cmake
-  cmake_minimum_required(VERSION 3.22)
-  project(PluginPipeline VERSION 1.0.0 LANGUAGES CXX)
-
-  set(CMAKE_CXX_STANDARD 17)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-  find_package(Poco REQUIRED COMPONENTS Foundation Net Util)
-  find_package(Taskflow REQUIRED)
-
-  add_subdirectory(src/common)
-  add_subdirectory(src/host)
-  add_subdirectory(src/plugin_runtime)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `src/common/CMakeLists.txt`**
-  ```cmake
-  add_library(common INTERFACE)
-  target_include_directories(common INTERFACE ${CMAKE_SOURCE_DIR}/include)
-  target_link_libraries(common INTERFACE Poco::Foundation Poco::Net)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `src/host/CMakeLists.txt`**
-  ```cmake
-  add_executable(host main.cpp)
-  target_link_libraries(host PRIVATE common Poco::Foundation Poco::Net Poco::Util Taskflow::Taskflow)
-  target_include_directories(host PRIVATE ${CMAKE_SOURCE_DIR}/include)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `src/plugin_runtime/CMakeLists.txt`**
-  ```cmake
-  add_executable(plugin_process main.cpp)
-  target_link_libraries(plugin_process PRIVATE common Poco::Foundation Poco::Net)
-  target_include_directories(plugin_process PRIVATE ${CMAKE_SOURCE_DIR}/include)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create empty `main.cpp` files**
 
-  `src/host/main.cpp`:
-  ```cpp
-  int main(int argc, char* argv[]) {
-      return 0;
-  }
-  ```
-
-  `src/plugin_runtime/main.cpp`:
-  ```cpp
-  int main(int argc, char* argv[]) {
-      return 0;
-  }
-  ```
+  主程序入口源码见 [host/main.cpp](../../3-reference/implementation/src/host/main.cpp) 和
+  [plugin_runtime/main.cpp](../../3-reference/implementation/src/plugin_runtime/main.cpp)。
 
 - [ ] **Build verification**
-  ```bash
-  conan install . --build=missing -s compiler.libcxx=libstdc++11
-  cmake --preset conan-default
-  cmake --build build
-  ```
-  Expected: `build/src/host/host` and `build/src/plugin_runtime/plugin_process`
+  构建命令详见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Commit:** `git add -A && git commit -m "chore: add conanfile and cmake build system"`
 
@@ -219,44 +123,17 @@ Phase 7: Integration Test & Demo
   Full source code in [Context.cpp](../../3-reference/implementation/src/src/common/Context.cpp)
 
 - [ ] **Create `tests/CMakeLists.txt`**
-  ```cmake
-  find_package(Threads REQUIRED)
-
-  add_executable(test_context test_context.cpp)
-  target_link_libraries(test_context PRIVATE common Threads::Threads)
-  add_test(NAME test_context COMMAND test_context)
-
-  add_executable(test_message test_message.cpp)
-  target_link_libraries(test_message PRIVATE common Threads::Threads)
-  add_test(NAME test_message COMMAND test_message)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Add tests subdirectory to top-level `CMakeLists.txt`** (after `add_subdirectory(src/plugin_runtime)`):
-  ```cmake
-  option(BUILD_TESTS "Build tests" ON)
-  if(BUILD_TESTS)
-      enable_testing()
-      add_subdirectory(tests)
-  endif()
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `tests/test_context.cpp`**
   Full source code in [test_context.cpp](../../3-reference/implementation/tests/test_context.cpp)
 
 - [ ] **Build and run test**
-  ```bash
-  cmake --build build && ./build/tests/test_context
-  ```
-  Expected output:
-  ```
-  PASS: test_set_get_string
-  PASS: test_set_get_blob
-  PASS: test_errors
-  PASS: test_serialize_roundtrip
-  PASS: test_merge
-  PASS: test_empty_context
-  All Context tests passed!
-  ```
+  构建命令详见 [BUILD.md](../../3-reference/build/BUILD.md)。
+  测试代码及预期输出见 [tests/](../../3-reference/implementation/tests/)。
 
 - [ ] **Commit:** `git add include/common/Context.h src/common/Context.cpp tests/test_context.cpp && git commit -m "feat: implement Context with serialization"`
 
@@ -272,17 +149,8 @@ Phase 7: Integration Test & Demo
   Full source code in [test_message.cpp](../../3-reference/implementation/tests/test_message.cpp)
 
 - [ ] **Build and run test**
-  ```bash
-  cmake --build build && ./build/tests/test_message
-  ```
-  Expected:
-  ```
-  PASS: test_encode_decode
-  PASS: test_empty_payload
-  PASS: test_large_payload
-  PASS: test_short_data_throws
-  All Message tests passed!
-  ```
+  构建命令详见 [BUILD.md](../../3-reference/build/BUILD.md)。
+  测试代码及预期输出见 [tests/](../../3-reference/implementation/tests/)。
 
 - [ ] **Commit:** `git add include/common/Message.h src/common/Message.cpp tests/test_message.cpp && git commit -m "feat: implement Message codec and stream"`
 
@@ -311,11 +179,7 @@ Phase 7: Integration Test & Demo
   Full source code in [test_plugin_version.cpp](../../3-reference/implementation/tests/test_plugin_version.cpp)
 
 - [ ] **Append to `tests/CMakeLists.txt`:**
-  ```cmake
-  add_executable(test_plugin_version test_plugin_version.cpp)
-  target_link_libraries(test_plugin_version PRIVATE common)
-  add_test(NAME test_plugin_version COMMAND test_plugin_version)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Build and run test:** `cmake --build build && ./build/tests/test_plugin_version`
 
@@ -354,11 +218,7 @@ Phase 7: Integration Test & Demo
   Full source code in [test_shm_channel.cpp](../../3-reference/implementation/tests/test_shm_channel.cpp)
 
 - [ ] **Append to `tests/CMakeLists.txt`:**
-  ```cmake
-  add_executable(test_shm_channel test_shm_channel.cpp)
-  target_link_libraries(test_shm_channel PRIVATE common Threads::Threads)
-  add_test(NAME test_shm_channel COMMAND test_shm_channel)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Build and run test:** `cmake --build build && ./build/tests/test_shm_channel`
 
@@ -388,9 +248,7 @@ Phase 7: Integration Test & Demo
   Full source code in [PluginLoader.cpp](../../3-reference/implementation/src/src/plugin_runtime/PluginLoader.cpp)
 
 - [ ] **CMake update:** Add to `src/plugin_runtime/CMakeLists.txt`:
-  ```cmake
-  target_link_libraries(plugin_process PRIVATE ${CMAKE_DL_LIBS})
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Commit:** `git add include/plugin_runtime/PluginLoader.h src/plugin_runtime/PluginLoader.cpp && git commit -m "feat: implement PluginLoader with POCO ClassLoader"`
 
@@ -472,25 +330,7 @@ Phase 7: Integration Test & Demo
   Full source code in [host/main.cpp](../../3-reference/implementation/src/src/host/main.cpp)
 
 - [ ] **Update `src/host/CMakeLists.txt`:**
-  ```cmake
-  add_executable(host
-      main.cpp
-      PluginProcessManager.cpp
-      ShmProxy.cpp
-      GraphBuilder.cpp
-      PipelineContext.cpp
-  )
-  target_link_libraries(host PRIVATE
-      common
-      Poco::Foundation
-      Poco::Net
-      Poco::Util
-      Poco::JSON
-      Taskflow::Taskflow
-      ${CMAKE_DL_LIBS}
-  )
-  target_include_directories(host PRIVATE ${CMAKE_SOURCE_DIR}/include)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Build verification:** `cmake --build build`
   Confirm `build/src/host/host` is generated.
@@ -518,20 +358,10 @@ Phase 7: Integration Test & Demo
 ### Task 6.1: Plugin Build System
 
 - [ ] **Create `plugins/CMakeLists.txt`**
-  ```cmake
-  add_subdirectory(decoder)
-  add_subdirectory(normalize)
-  add_subdirectory(analyze)
-  add_subdirectory(encoder)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Create `plugins/decoder/CMakeLists.txt`** (same pattern for normalize, analyze, encoder):
-  ```cmake
-  add_library(decoder SHARED DecoderPlugin.cpp)
-  target_include_directories(decoder PRIVATE ${CMAKE_SOURCE_DIR}/include)
-  target_link_libraries(decoder Poco::Foundation)
-  set_target_properties(decoder PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins")
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Add `add_subdirectory(plugins)` to top-level `CMakeLists.txt`** (verify it exists).
 
@@ -560,13 +390,7 @@ Phase 7: Integration Test & Demo
 
 - [ ] **Build:** `cmake --build build`
 - [ ] **Verify:** `ls build/plugins/*.so`
-  Expected:
-  ```
-  build/plugins/libanalyze.so
-  build/plugins/libdecoder.so
-  build/plugins/libencoder.so
-  build/plugins/libnormalize.so
-  ```
+  测试代码及预期输出见 [tests/](../../3-reference/implementation/tests/)。
 
 - [ ] **Commit:** `git add plugins/ && git commit -m "feat: add 4 example filter plugins"`
 
@@ -587,48 +411,17 @@ Phase 7: Integration Test & Demo
   Full source code in [test_pipeline_integration.cpp](../../3-reference/implementation/tests/test_pipeline_integration.cpp)
 
 - [ ] **Add `setConfig` to PipelineContext** (in `include/host/PipelineContext.h`):
-  ```cpp
-  void setConfig(const PipelineConfig& config) { config_ = config; }
-  ```
+  Full source code in [PipelineContext.h](../../3-reference/implementation/src/include/host/PipelineContext.h)。
 
 - [ ] **Append to `tests/CMakeLists.txt`:**
-  ```cmake
-  add_executable(test_pipeline_integration test_pipeline_integration.cpp)
-  target_link_libraries(test_pipeline_integration PRIVATE common Threads::Threads)
-  add_test(NAME test_pipeline_integration COMMAND test_pipeline_integration)
-  ```
+  完整 CMakeLists.txt 见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Build and run all tests:**
-  ```bash
-  cmake --build build && ctest --output-on-failure
-  ```
+  构建命令详见 [BUILD.md](../../3-reference/build/BUILD.md)。
   Expected: All tests PASS.
 
 - [ ] **Create `scripts/run_demo.sh`**
-  ```bash
-  #!/bin/bash
-  set -e
-
-  SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-  PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-  BUILD_DIR="$PROJECT_DIR/build"
-
-  echo "=== Plugin Pipeline Demo ==="
-  echo ""
-
-  # Check prerequisites
-  if [ ! -f "$BUILD_DIR/src/host/host" ]; then
-      echo "Building project..."
-      cmake --build "$BUILD_DIR"
-  fi
-
-  # Run the pipeline
-  echo "Starting pipeline..."
-  "$BUILD_DIR/src/host/host" --config "$PROJECT_DIR/config/pipeline.json" 2>&1
-
-  echo ""
-  echo "=== Demo Complete ==="
-  ```
+  完整 demo 脚本见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 - [ ] **Set execution permissions:** `chmod +x scripts/run_demo.sh`
 

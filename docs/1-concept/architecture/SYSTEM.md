@@ -116,31 +116,9 @@ sequenceDiagram
 
 ### 3.3 版本校验流程
 
-```mermaid
-flowchart TB
-    Start["PluginRuntime::loadPlugin(libdecoder.so)"]
-    Load["ClassLoader::load() → 加载动态库"]
-    ReadVer["读取 PLUGIN_API_VERSION 符号"]
-    CheckExist{符号是否存在？}
-    Reject["拒绝加载, 上报错误"]
-    CheckCompat{compatible host_version plugin_version ?}
-    ReadName["读取 PLUGIN_NAME 符号"]
-    CheckName{是否与预期名称匹配？}
-    Create["ClassLoader::create() → 创建插件实例"]
-    CheckCreate{创建成功？}
-    ReportError["上报错误给 Host"]
-    Success["插件加载成功"]
-
-    Start --> Load --> ReadVer --> CheckExist
-    CheckExist -- 否 --> Reject
-    CheckExist -- 是 --> CheckCompat
-    CheckCompat -- 不兼容 --> Reject
-    CheckCompat -- 兼容 --> ReadName --> CheckName
-    CheckName -- 不匹配 --> Reject
-    CheckName -- 匹配 --> Create --> CheckCreate
-    CheckCreate -- 失败 --> ReportError
-    CheckCreate -- 成功 --> Success
-```
+版本校验流程：加载 .so → 读取 PLUGIN_API_VERSION 符号 → 校验 compatible(host, plugin) → 读取名称 → 创建实例。
+任一步骤失败则拒绝加载并上报错误。详细流程和 PluginLoader 接口见
+[MODULE-runtime.md](../../2-design/modules/MODULE-runtime.md) §4.3。
 
 ---
 
@@ -165,44 +143,19 @@ Host 为每个 filter 启动一个子进程，参数格式：
 - `--lib`: 要加载的 `.so` 路径
 - `--config`: 初始化配置 JSON
 
+PluginLoader 封装和加载算法详见 [MODULE-runtime.md](../../2-design/modules/MODULE-runtime.md) §4.3。
+
 ---
 
 ## 5. 插件生命周期管理
 
 ### 5.1 状态机
 
-```mermaid
-stateDiagram-v2
-    direction TB
-    [*] --> CREATED: 子进程启动
-    CREATED --> LOADED: loadPlugin()
-    CREATED --> ERROR: version check fail<br/>或 create fail
-    LOADED --> INITIALIZED: initialize()
-    LOADED --> ERROR: exception
-    INITIALIZED --> RUNNING: process()
-    INITIALIZED --> ERROR: exception
-    RUNNING --> FINALIZED: finalize() / shutdown
-    RUNNING --> ERROR: exception 或 crash
-    FINALIZED --> TERMINATED: 子进程退出
-    ERROR --> FINALIZED: finalize()
-    ERROR --> TERMINATED: 子进程退出
-```
-
-### 5.2 状态定义
-
-插件实例在其生命周期中经历以下状态：
-
-- **CREATED**：子进程已启动，.so 尚未加载
-- **LOADED**：.so 加载完毕，实例已创建
-- **INITIALIZED**：初始化调用成功
-- **RUNNING**：核心处理可被重复调用
-- **FINALIZED**：清理完成
-- **TERMINATED**：子进程已退出
-- **ERROR**：任意阶段异常或进程崩溃
+插件实例在生命周期中经历 7 个状态：CREATED → LOADED → INITIALIZED → RUNNING → FINALIZED → TERMINATED，
+任何状态均可因异常或崩溃进入 ERROR。各状态的转换规则、完整状态定义和 FilterPlugin 接口详见
+[LIFECYCLE.md](../../2-design/topics/LIFECYCLE.md)。
 
 Host 端维护每个子进程的状态快照（名称、库路径、进程句柄、状态、错误信息及 IPC 资源）。
-
-> 完整的状态枚举定义和 `FilterPlugin` 接口签名见 [LIFECYCLE.md](../../2-design/topics/LIFECYCLE.md)。
 
 ---
 
@@ -219,66 +172,20 @@ Host 端维护每个子进程的状态快照（名称、库路径、进程句柄
 
 ### 6.2 共享内存布局
 
-```mermaid
-graph TB
-    subgraph SHM["Shared Memory Region Layout (per filter)"]
-        HB["Header Block (固定大小 256 字节)<br/>────────────────────────────<br/>magic: 0x504C5547 ('PLUG')<br/>version: SHM 布局版本号<br/>data_in_offset: 输入数据偏移<br/>data_in_size: 输入数据大小<br/>data_out_offset: 输出数据偏移<br/>data_out_size: 输出数据大小<br/>status: 'ready'/'processing'/'done'<br/>reserved: 填充到 224 字节"]
-        DB["Data Block (动态大小，由 SHM 总大小决定)<br/>────────────────────────────<br/>Data In (input_data_offset ~ input_size)<br/>Data Out (output_data_offset ~ output_size)"]
-        HB --> DB
-    end
-```
-
-共享内存头部占 256 字节，包含魔数、布局版本号、输入/输出数据偏移量和大小、当前状态标志等字段，其后为动态大小的数据区域。
+每个 filter 进程拥有独占的共享内存区域，分为 256 字节头部块和输入/输出数据块。
+详细布局和 ShmHeader 定义见 [IPC.md](../../2-design/data/protocol/IPC.md)。
 
 ### 6.3 控制消息协议（Local Socket）
 
-基于 `Poco::Net::LocalSocket` 的简单 JSON 文本协议：
-
-消息字段包含 `type`（指令类型）、`seq`（序列号）、`payload`（负载），指令类型包括 `init`、`exec`、`done`、`error`、`shutdown`。
-
-交互序列如下：
-
-```mermaid
-sequenceDiagram
-    participant Host
-    participant Plugin as Plugin (decoder)
-
-    Note over Host,Plugin: 初始化阶段
-    Host->>Plugin: {"type":"init", "seq":1, "payload":{"type":"base64"}}
-    Plugin->>Host: {"type":"done", "seq":1}
-
-    Note over Host,Plugin: 执行阶段 (每次 process 调用)
-    Host->>Plugin: {"type":"exec", "seq":2}
-    Plugin->>Host: {"type":"done", "seq":2}
-    Note right of Plugin: 成功
-    Host->>Plugin: {"type":"exec", "seq":3}
-    Plugin->>Host: {"type":"error","seq":3,"payload":{"msg":"..."}}
-    Note right of Plugin: 异常
-
-    Note over Host,Plugin: 终止
-    Host->>Plugin: {"type":"shutdown"}
-    Note over Plugin: 进程退出
-```
+Host 与 Plugin 之间通过 UDS 传输 JSON 格式的控制消息，消息类型包括 INIT、EXEC、DONE、ERROR、SHUTDOWN。
+UDS 通道同时兼任控制消息和同步原语。完整协议格式和交互序列见
+[MESSAGE.md](../../2-design/data/protocol/MESSAGE.md)。
 
 ### 6.4 同步机制：UDS 兼任消息通道与同步原语
 
-UDS 的 `recv()` 本身是阻塞调用，天然具备同步语义，无需独立的 NamedEvent。Host 写 SHM 后通过 `send("exec")` 发送指令并隐式通知插件；插件完成后通过 `send("done")` 回复并隐式同步回 Host。
-
-```mermaid
-sequenceDiagram
-    participant Host
-    participant Plugin as Plugin 端
-
-    Note over Host: 1. shmWrite(data) → 数据就绪
-    Host->>Plugin: 2. send("exec") → 发送指令 + 隐式同步信号
-    Note over Host: 3. recv() 阻塞等待
-    Plugin->>Plugin: recv() → 收到 "exec" = 数据就绪 + 指令到达
-    Plugin->>Plugin: 4. shmRead(input)
-    Plugin->>Plugin: 5. process()
-    Plugin->>Plugin: 6. shmWrite(output)
-    Plugin->>Host: 7. send("done") → 回复 + 隐式同步信号
-    Note over Host: 8. shmRead(result)
-```
+UDS 的 recv() 本身是阻塞调用，天然具备同步语义：Host 发送 EXEC 后阻塞等待回复，
+Plugin 处理完成后 send(DONE) 解除阻塞。无需独立的同步原语。
+详见 [MESSAGE.md](../../2-design/data/protocol/MESSAGE.md)。
 
 ---
 
@@ -288,30 +195,11 @@ sequenceDiagram
 
 每个 filter 在独立子进程中运行，**任一进程崩溃不影响其他进程**：
 
-```mermaid
-sequenceDiagram
-    participant Host
-    participant N as normalize 进程
-    participant A as analyze 进程
+当子进程崩溃（如 SIGSEGV）时，Host 通过 UDS 超时或 Socket 断开检测到异常。
+仅该 filter 节点标记为 ERROR，其他并行分支不受影响。
+完整隔离和恢复流程见 [ISOLATION.md](../../2-design/topics/ISOLATION.md)。
 
-    Host->>N: exec → normalize
-    Host->>A: exec → analyze
-    N->>N: SIGSEGV (崩溃)
-    Note over Host: UDS recv() 超时<br/>Socket 断开
-    A->>A: process() 正常
-    A->>Host: send("done")
-    Host->>Host: PluginProcessManager::onProcessCrashed("normalize")
-    Note over Host: 记录错误日志<br/>标记 normalize Node = ERROR<br/>重启 normalize 子进程<br/>Taskflow 继续: analyze 正常完成
-    Note over Host,A: decoder → (normalize:ERROR, analyze:OK) → encoder
-```
-
-**隔离效果对比：**
-
-| 场景 | 单进程方案 | 多子进程方案 |
-|------|-----------|-------------|
-| normalize 崩溃 | 所有插件全挂 | 仅 normalize 失败，analyze 不受影响 |
-| analyze 死循环 | 阻塞所有后续节点 | 仅 analyze 超时，normalize 正常 |
-| 并行分支执行 | 伪并行（单进程排队） | 真实 OS 级并行 |
+对比效果见 [ISOLATION.md](../../2-design/topics/ISOLATION.md) 的隔离效果对比表。
 
 ### 7.2 进程监控与自愈
 
@@ -331,7 +219,7 @@ Host 端为每个 filter 配置超时参数（默认 5 秒）和最大重试次�
 
 ## 8. Taskflow 集成
 
-> **图构建详细设计** 见 `docs/graph/CONSTRUCTION.md`，`MODULE-DESIGN.md §6` 包含 GraphBuilder 类的完整定义。
+> **图构建详细设计** 见 [CONSTRUCTION.md](../../2-design/topics/CONSTRUCTION.md)，[MODULE-host.md](../../2-design/modules/MODULE-host.md) §3.2 包含 GraphBuilder 类的完整定义。
 
 ### 8.1 节点封装
 
@@ -444,9 +332,7 @@ mindmap
 
 ### 10.3 构建与运行
 
-配置阶段执行 `conan install` 和 `cmake --preset conan-default`，构建阶段执行 `cmake --build build`。运行宿主程序时自动按 `--name`/`--lib` 参数启动各 filter 子进程。
-
-> 详细构建命令见 [BUILD.md](../../3-reference/build/BUILD.md)。
+配置和构建命令详见 [BUILD.md](../../3-reference/build/BUILD.md)。
 
 ---
 

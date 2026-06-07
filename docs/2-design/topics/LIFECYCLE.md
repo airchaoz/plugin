@@ -37,39 +37,11 @@ enum class PluginState : uint8_t {
 
 ## Host-side State Snapshot
 
-```cpp
-struct FilterProcess {
-    std::string name;
-    std::string libPath;
-    Poco::ProcessHandle handle;
-    PluginState state;
-    std::string lastError;
-    std::unique_ptr<Poco::SharedMemory> shm;
-    std::unique_ptr<Poco::Net::LocalSocket> socket;
-};
-```
+`FilterProcess` 结构体定义见 [MODULE-host.md](../modules/MODULE-host.md) §3.1。
 
 ## Plugin Interface
 
-```cpp
-class FilterPlugin {
-public:
-    virtual ~FilterPlugin() = default;
-
-    /// 初始化：分配资源，加载配置
-    virtual void initialize(const std::string& config) = 0;
-
-    /// 核心过滤逻辑
-    virtual void process(Context& ctx) = 0;
-
-    /// 清理：释放资源
-    virtual void finalize() = 0;
-
-    /// 可选：输入/输出声明
-    virtual std::vector<std::string> inputs() const  { return {}; }
-    virtual std::vector<std::string> outputs() const { return {}; }
-};
-```
+`FilterPlugin` 基类声明见 [MODULE-plugin.md](../modules/MODULE-plugin.md) §5.1。
 
 ## Lifecycle Sequence
 
@@ -86,3 +58,6 @@ public:
 
 - 概念描述见 [SYSTEM.md](../../1-concept/architecture/SYSTEM.md) §5
 - 进程管理见 [ISOLATION.md](./ISOLATION.md)
+- PluginState 枚举和 FilterPlugin 接口见 [MODULE-plugin.md](../modules/MODULE-plugin.md)
+- FilterProcess 结构体见 [MODULE-host.md](../modules/MODULE-host.md) §3.1
+- 完整实现见 [PluginRuntime.cpp](../../3-reference/implementation/src/plugin_runtime/PluginRuntime.cpp)

@@ -149,3 +149,4 @@ tryReceive(msg, timeoutMs):
 |------|------|
 | 见 [MODULE-common.md](../../modules/MODULE-common.md) §2.3 | Message, MessageCodec, MessageStream 类声明 |
 | 见 [IPC.md](IPC.md) | SHM 布局协议 |
+| 完整实现见 [Message.cpp](../../../3-reference/implementation/src/common/Message.cpp) | 编码/解码具体实现 |

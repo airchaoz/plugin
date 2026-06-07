@@ -1,7 +1,7 @@
 # Host 模块设计
 
 > 源文档：`docs/MODULE-DESIGN.md` §3
-> 完整实现见 `src/host/`
+> 完整实现见 [src/host/](../../3-reference/implementation/src/host/)
 
 ---
 
@@ -296,7 +296,7 @@ buildGraph():
 6. 输出结果（从 Context 中读取 `encoder_output`）
 7. 调用 `shutdown()` 清理
 
-> 完整实现见 `src/host/main.cpp`
+> 完整实现见 [main.cpp](../../3-reference/implementation/src/host/main.cpp)
 
 ---
 
@@ -306,4 +306,5 @@ buildGraph():
 |------|------|
 | 见 [MODULE-MAP.md](MODULE-MAP.md) | 模块依赖关系与流程时序 |
 | 见 [MODULE-common.md](MODULE-common.md) | Common 模块（Context, ShmChannel, Message） |
-| 图构建细节见 `docs/graph/CONSTRUCTION.md` | Taskflow DAG 图构建逻辑 |
+| 见 [CONSTRUCTION.md](../topics/CONSTRUCTION.md) | Taskflow DAG 图构建逻辑 |
+| 见 [ISOLATION.md](../topics/ISOLATION.md) | 进程隔离、超时机制、故障恢复 |

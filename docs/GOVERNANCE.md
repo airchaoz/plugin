@@ -45,11 +45,17 @@
 
 > 下层引用上层时，不重述上层内容；上层引用下层时，不复制下层细节。
 
-- **概念层引用设计层**：`见 [MODULE-core.md](../2-design/modules/MODULE-core.md) §3.2`
-- **设计层引用参考层**：`完整实现见 [src/decoder](../../3-reference/implementation/src/plugins/decoder/DecoderPlugin.cpp)`
-- **参考层引用概念层**：`设计理由见 [ADR-003](../1-concept/architecture/adr/003-multi-process.md)`
+**强制规则：上层文档必须对下层文档强制关联。** 即上层文档在介绍某个主题时，必须：
+1. 概要总结该主题在下层文档中的内容（2-5 句）
+2. 提供精确的跳转链接到下层文档的具体章节
 
-禁止：在设计层中粘贴参考层的完整代码段；禁止在概念层中重述设计层的接口签名。
+不得在下层有独立文档的情况下，在上层中完整重述该主题。
+
+示例：
+
+- **概念层 → 设计层**：`ShmProxy 是 Taskflow 图中的节点代理，负责与子进程的 SHM+UDS 通信（详见 [MODULE-host.md](../2-design/modules/MODULE-host.md) §3.2）`
+- **设计层 → 参考层**：`Context 的序列化/反序列化实现了定长头部 + 变长负载的二进制格式（完整源码见 [Context.cpp](../../3-reference/implementation/src/src/common/Context.cpp)）`
+- **概念层 → 参考层**：`构建系统基于 CMake + Conan，具体命令见 [BUILD.md](../3-reference/build/BUILD.md)`
 
 ---
 
