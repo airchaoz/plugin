@@ -12,3 +12,6 @@ conaninfo.txt
 conanbuildinfo.*
 conanbuild.*
 conanenv.*
+
+.cache
+compile_commands.json
