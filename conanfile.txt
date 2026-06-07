@@ -1,0 +1,10 @@
+[requires]
+poco/1.13.3
+taskflow/3.7.0
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[options]
+poco/*:shared=False

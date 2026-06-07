@@ -1,0 +1,15 @@
+{
+  "filters": [
+    {"name": "decoder",   "lib": "plugins/libdecoder.so",   "config": {"type": "base64"}},
+    {"name": "normalize", "lib": "plugins/libnormalize.so", "config": {"scale": 1.0}},
+    {"name": "analyze",   "lib": "plugins/libanalyze.so",   "config": {}},
+    {"name": "encoder",   "lib": "plugins/libencoder.so",   "config": {"format": "json"}}
+  ],
+  "edges": [
+    {"from": "decoder",   "to": "normalize"},
+    {"from": "decoder",   "to": "analyze"},
+    {"from": "normalize", "to": "encoder"},
+    {"from": "analyze",   "to": "encoder"}
+  ],
+  "numThreads": 4
+}

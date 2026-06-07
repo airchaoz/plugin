@@ -1,0 +1,14 @@
+build/
+cmake-build-*/
+out/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+conaninfo.txt
+conanbuildinfo.*
+conanbuild.*
+conanenv.*
