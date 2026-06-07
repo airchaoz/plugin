@@ -16,7 +16,7 @@
 | 0 | 导航层 | 文档在哪？ | 所有读者 | 纯索引目录，无技术内容 |
 | 1 | 概念层 | 为什么这样设计？ | 架构师、评审者 | 允许架构图和决策表，禁止完整代码块（≤5 行代码引用例外） |
 | 2 | 设计层 | 模块做什么？ | 开发者 | 允许类签名、接口定义、伪代码，禁止完整函数体 |
-| 3 | 参考层 | 具体怎么做？ | 实现者、运维 | 允许完整源码、构建脚本、部署配置，禁止设计理由 |
+| 3 | 参考层 | 具体怎么做？ | 实现者、运维 | 仅维护路径映射，不内嵌代码副本。解释留给代码本身的注释 |
 | 4 | 记录层 | 实际发生了什么？ | 项目经理、审计 | 报告和证据，禁止非事实性描述 |
 
 ### 1.2 三维文档空间
@@ -28,7 +28,7 @@
                   ↑
         concept   │  需求决策  架构决策  策略
         design    │  模块设计  数据设计  专题
-        refer.    │  实现代码  构建配置  运维手册
+        refer.    │  路径映射  构建配置  运维手册
                   └─────────────────────────→ 阶段 (Phase)
                      req. → design → impl. → test → deploy
                               │
@@ -51,10 +51,14 @@
 
 不得在下层有独立文档的情况下，在上层中完整重述该主题。
 
+**参考层不内嵌代码副本。** 代码的唯一存放位置是项目 `src/`、`include/`、`tests/` 等源码目录。
+`3-reference/` 只维护路径映射（见 `3-reference/implementation/README.md`），
+通过交叉引用指向实际代码文件。解释性注释应写在代码中，而非在文档里重复。
+
 示例：
 
 - **概念层 → 设计层**：`ShmProxy 是 Taskflow 图中的节点代理，负责与子进程的 SHM+UDS 通信（详见 [MODULE-host.md](../2-design/modules/MODULE-host.md) §3.2）`
-- **设计层 → 参考层**：`Context 的序列化/反序列化实现了定长头部 + 变长负载的二进制格式（完整源码见 [Context.cpp](../../3-reference/implementation/src/src/common/Context.cpp)）`
+- **设计层 → 参考层**：`Context 的序列化/反序列化实现了定长头部 + 变长负载的二进制格式（完整源码见 [Context.cpp](../src/common/Context.cpp)）`
 - **概念层 → 参考层**：`构建系统基于 CMake + Conan，具体命令见 [BUILD.md](../3-reference/build/BUILD.md)`
 
 ---
@@ -135,7 +139,7 @@ docs/
 | `2-design/modules/` | 模块公开 API 签名、依赖关系 | 函数实现体、`main()`、构建命令 |
 | `2-design/data/` | 数据模型、协议定义 | 序列化/反序列化的实现代码 |
 | `2-design/topics/` | 单一算法的深入分析和权衡 | 多个无关话题的堆砌 |
-| `3-reference/implementation/` | 完整源码、测试代码 | 设计理由、需求描述 |
+| `3-reference/implementation/` | 源码路径映射（遵循 DRY，不内嵌副本） | 设计理由、需求描述 |
 | `3-reference/build/` | 构建脚本、CI 配置 | 架构图 |
 | `3-reference/operations/` | 部署步骤、配置清单 | 为什么这样部署 |
 | `4-planning/` | 里程碑、阶段计划、WBS | 技术方案 |
@@ -167,9 +171,9 @@ docs/
 | 需求定义 | `1-concept/requirements/SRS.md` |
 | 架构决策及理由 | `1-concept/architecture/adr/` |
 | 模块公开 API 签名 | `2-design/modules/MODULE-*.md` |
-| 完整函数体 | `3-reference/implementation/src/` |
+| 完整函数体 | 项目 [`src/`](../src/)（见 `3-reference/implementation/README.md` 映射） |
 | 构建命令 | `3-reference/build/BUILD.md` |
-| 测试用例 | `3-reference/implementation/tests/` |
+| 测试用例 | 项目 [`tests/`](../tests/)（见 `3-reference/implementation/README.md` 映射） |
 | 阶段评审结果 | `5-records/phase-reviews/` |
 | 配置项及默认值 | `3-reference/operations/CONFIG.md` |
 | 决策状态跟踪 | `5-records/decisions.log.md` |
@@ -204,7 +208,7 @@ docs/
 每个 filter 的接口定义见
 [MODULE-plugin.md](../../2-design/modules/MODULE-plugin.md) §5.1，
 完整实现见
-[DecoderPlugin.cpp](../../3-reference/implementation/src/plugins/decoder/DecoderPlugin.cpp)。
+[DecoderPlugin.cpp](../plugins/decoder/DecoderPlugin.cpp)。
 ```
 
 ### 3.3 抽象层级隔离
@@ -215,7 +219,7 @@ docs/
 |----|-----|
 | `concept/` | 完整代码块（超过 5 行的代码引用）、完整的类定义、`.cpp` 实现体、构建命令、测试代码 |
 | `design/` | 完整函数体、`main()` 入口、`.cpp` 实现细节、构建脚本、设计理由重述 |
-| `reference/` | 设计决策理由、架构图、需求描述、ADR |
+| `reference/` | 设计决策理由、架构图、需求描述、ADR、内嵌源码副本 |
 | `planning/` | 技术方案、设计细节、源码 |
 | `records/` | 推测性内容、未经评审的结论 |
 

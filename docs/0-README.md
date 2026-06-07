@@ -10,7 +10,7 @@
 |------|------------|
 | 架构师 / 评审者 | `1-concept/architecture/SYSTEM.md` → ADR 决策记录 |
 | 开发者 | `2-design/modules/MODULE-MAP.md` → 对应模块设计 → 专题深入 |
-| 实现者 / AI Agent | `3-reference/implementation/` → `3-reference/build/BUILD.md` |
+| 实现者 / AI Agent | `3-reference/implementation/README.md`（路径映射）→ `3-reference/build/BUILD.md` |
 | 运维 | `3-reference/operations/` → `3-reference/build/` |
 
 ---
@@ -43,8 +43,7 @@
 
 | 文档 | 说明 |
 |------|------|
-| `3-reference/implementation/src/` | 完整源码（按模块组织） |
-| `3-reference/implementation/tests/` | 测试代码 |
+| `3-reference/implementation/README.md` | 源码路径映射（遵循 DRY 原则） |
 | `3-reference/build/BUILD.md` | 构建命令与 CI 配置 |
 | `3-reference/operations/` | 部署与运维手册 |
 

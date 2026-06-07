@@ -1,7 +1,7 @@
 # Plugin Runtime 模块设计
 
 > 源文档：`docs/MODULE-DESIGN.md` §4
-> 完整实现见 [src/plugin_runtime/](../../3-reference/implementation/src/plugin_runtime/)
+> 完整实现见 [src/plugin_runtime/](../../../src/plugin_runtime/)
 
 ---
 
@@ -187,7 +187,7 @@ load(libPath):
 2. 校验参数完整性（name 和 lib 不可为空）
 3. 创建 `PluginRuntime` 实例并调用 `run()`
 
-> 完整实现见 [main.cpp](../../3-reference/implementation/src/plugin_runtime/main.cpp)
+> 完整实现见 [main.cpp](../../../src/plugin_runtime/main.cpp)
 
 ---
 

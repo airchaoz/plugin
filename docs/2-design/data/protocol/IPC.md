@@ -127,4 +127,4 @@ struct ShmLayout {
 |------|------|
 | 见 [MODULE-common.md](../../modules/MODULE-common.md) §2.2 | ShmChannel 类声明 |
 | 见 [MESSAGE.md](MESSAGE.md) | UDS 消息协议 |
-| 完整实现见 [ShmChannel.cpp](../../../3-reference/implementation/src/common/ShmChannel.cpp) | SHM 读写实际操作 |
+| 完整实现见 [ShmChannel.cpp](../../../../src/common/ShmChannel.cpp) | SHM 读写实际操作 |

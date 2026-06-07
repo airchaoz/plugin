@@ -1,7 +1,7 @@
 # Common 模块设计
 
 > 源文档：`docs/MODULE-DESIGN.md` §2
-> 完整实现见 [src/common/](../../3-reference/implementation/src/common/)
+> 完整实现见 [src/common/](../../../src/common/)
 
 ---
 

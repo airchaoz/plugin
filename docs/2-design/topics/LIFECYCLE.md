@@ -1,6 +1,6 @@
 # Plugin Lifecycle
 
-> 设计层文档。插件生命周期状态机和核心接口定义。完整实现见 [PluginRuntime.cpp](../../3-reference/implementation/src/plugin_runtime/PluginRuntime.cpp) 和 [FilterPlugin.cpp](../../3-reference/implementation/src/plugins/).
+> 设计层文档。插件生命周期状态机和核心接口定义。完整实现见 [PluginRuntime.cpp](../../../src/plugin_runtime/PluginRuntime.cpp) 和项目 [plugins/](../../../plugins/) 目录。
 
 ## State Machine
 
@@ -60,4 +60,4 @@ enum class PluginState : uint8_t {
 - 进程管理见 [ISOLATION.md](./ISOLATION.md)
 - PluginState 枚举和 FilterPlugin 接口见 [MODULE-plugin.md](../modules/MODULE-plugin.md)
 - FilterProcess 结构体见 [MODULE-host.md](../modules/MODULE-host.md) §3.1
-- 完整实现见 [PluginRuntime.cpp](../../3-reference/implementation/src/plugin_runtime/PluginRuntime.cpp)
+- 完整实现见 [PluginRuntime.cpp](../../../src/plugin_runtime/PluginRuntime.cpp)

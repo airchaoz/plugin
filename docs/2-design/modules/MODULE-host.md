@@ -1,7 +1,7 @@
 # Host 模块设计
 
 > 源文档：`docs/MODULE-DESIGN.md` §3
-> 完整实现见 [src/host/](../../3-reference/implementation/src/host/)
+> 完整实现见 [src/host/](../../../src/host/)
 
 ---
 
@@ -296,7 +296,7 @@ buildGraph():
 6. 输出结果（从 Context 中读取 `encoder_output`）
 7. 调用 `shutdown()` 清理
 
-> 完整实现见 [main.cpp](../../3-reference/implementation/src/host/main.cpp)
+> 完整实现见 [main.cpp](../../../src/host/main.cpp)
 
 ---
 

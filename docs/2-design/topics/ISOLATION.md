@@ -1,6 +1,6 @@
 # Process Isolation
 
-> 设计层文档。子进程管理、崩溃检测、超时机制的接口定义。完整实现见 [PluginProcessManager.cpp](../../3-reference/implementation/src/host/PluginProcessManager.cpp).
+> 设计层文档。子进程管理、崩溃检测、超时机制的接口定义。完整实现见 [PluginProcessManager.cpp](../../../src/host/PluginProcessManager.cpp).
 
 ## Isolation Concept
 
