@@ -2,8 +2,11 @@
 #include <Poco/ClassLibrary.h>
 #include "plugin/FilterPlugin.h"
 
-#define DECLARE_FILTER_PLUGIN(impl_class) \
-    POCO_DECLARE_NAMED_API(FilterPlugin, impl_class, impl_class::kClassName)
-
-#define IMPLEMENT_FILTER_PLUGIN(impl_class) \
-    POCO_IMPLEMENT_NAMED_API(FilterPlugin, impl_class, impl_class::kClassName)
+// Each plugin .so uses these macros to declare its manifest.
+// Example:
+//   POCO_BEGIN_MANIFEST(FilterPlugin)
+//       POCO_EXPORT_INTERFACE(DecoderPlugin, "decoder")
+//   POCO_END_MANIFEST
+//
+// The plugin must also export:
+//   extern "C" { const PluginVersion PLUGIN_API_VERSION = {1, 0}; const char* PLUGIN_NAME = "decoder"; }

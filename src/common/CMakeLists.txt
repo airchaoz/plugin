@@ -1,5 +1,4 @@
 add_library(common STATIC
-    Context.cpp
     Message.cpp
     ShmChannel.cpp
 )

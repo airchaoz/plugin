@@ -10,6 +10,7 @@ find_package(Taskflow REQUIRED)
 add_subdirectory(src/common)
 add_subdirectory(src/host)
 add_subdirectory(src/plugin_runtime)
+add_subdirectory(plugins)
 
 option(BUILD_TESTS "Build tests" ON)
 if(BUILD_TESTS)

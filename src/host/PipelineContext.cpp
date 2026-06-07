@@ -86,9 +86,13 @@ void PipelineContext::buildGraph() {
 }
 
 Context PipelineContext::run(Context input) {
-    buildGraph();
+    taskflow_.clear();
+    proxies_.clear();
 
     auto ctx = std::make_shared<Context>(std::move(input));
+
+    builder_.build(taskflow_, config_.filters, config_.edges,
+                   ctx, proxies_, *procMgr_);
 
     executor_->run(taskflow_, [ctx](){}).wait();
 

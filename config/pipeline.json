@@ -1,9 +1,9 @@
 {
   "filters": [
-    {"name": "decoder",   "lib": "plugins/libdecoder.so",   "config": {"type": "base64"}},
-    {"name": "normalize", "lib": "plugins/libnormalize.so", "config": {"scale": 1.0}},
-    {"name": "analyze",   "lib": "plugins/libanalyze.so",   "config": {}},
-    {"name": "encoder",   "lib": "plugins/libencoder.so",   "config": {"format": "json"}}
+    {"name": "decoder",   "lib": "./build/plugins/libdecoder.so",   "config": {"type": "base64"}},
+    {"name": "normalize", "lib": "./build/plugins/libnormalize.so", "config": {"scale": 1.0}},
+    {"name": "analyze",   "lib": "./build/plugins/libanalyze.so",   "config": {}},
+    {"name": "encoder",   "lib": "./build/plugins/libencoder.so",   "config": {"format": "json"}}
   ],
   "edges": [
     {"from": "decoder",   "to": "normalize"},

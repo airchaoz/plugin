@@ -26,22 +26,20 @@ Poco::Process::Args PluginProcessManager::buildArgs(const FilterDef& filter, int
 }
 
 void PluginProcessManager::launch(const FilterDef& filter, int port) {
-    auto args = buildArgs(filter, port);
-
-    std::string procPath = "./build/src/plugin_runtime/plugin_process";
-    auto handle = std::make_unique<Poco::ProcessHandle>(
-        Poco::Process::launch(procPath, args));
-
     auto& proc = processes_[filter.name];
     proc.name = filter.name;
     proc.libPath = filter.libPath;
     proc.config = filter.config;
     proc.port = port;
-    proc.handle = std::move(handle);
     proc.state = PluginState::CREATED;
     proc.lastError = "";
 
     proc.shm = std::make_unique<ShmChannel>(filter.name, true);
+
+    auto args = buildArgs(filter, port);
+    std::string procPath = "./build/src/plugin_runtime/plugin_process";
+    proc.handle = std::make_unique<Poco::ProcessHandle>(
+        Poco::Process::launch(procPath, args));
 
     setState(filter.name, PluginState::LOADED);
 }
